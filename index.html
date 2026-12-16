@@ -797,7 +797,9 @@
     }
 
     // --- DONNÉES INITIALES ---
+    const DISCOVERY_BUNDLE = { id: 8, name: "Panier découverte", desc: "1 kg d’oignons + 2 têtes d’ail fumé", price: 3.00, unit: "le panier", image: "oignons.jpg", available: true };
     const DEFAULT_PRODUCTS = [
+      DISCOVERY_BUNDLE,
       { id: 1, name: "Tresse d'ail fumé", desc: "Env. 20 têtes d'ail", price: 15.00, unit: "la tresse", image: "tresse-ail.jpg", available: true },
       { id: 2, name: "Ail fumé (lot de 2 têtes)", desc: "Goût et saveur incomparable", price: 1.80, unit: "les 2 têtes", image: "ail-2-tetes.jpg", available: true },
       { id: 3, name: "Noix", desc: "Des noix de qualité", price: 2.00, unit: "le kg", image: "noix.jpg", available: true },
@@ -833,6 +835,21 @@
 
     let products = readStorage(PRODUCTS_STORAGE_KEY, DEFAULT_PRODUCTS);
     if (products.length === 0) products = DEFAULT_PRODUCTS.slice();
+    // Ajouter une seule fois le nouveau panier aux anciens catalogues en mémoire.
+    const DISCOVERY_MIGRATION_KEY = "localshop_discovery_bundle_8_added";
+    try {
+      if (!localStorage.getItem(DISCOVERY_MIGRATION_KEY)) {
+        if (!products.some(product => product.id === DISCOVERY_BUNDLE.id)) {
+          products = [DISCOVERY_BUNDLE, ...products];
+          localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(products));
+        }
+        localStorage.setItem(DISCOVERY_MIGRATION_KEY, "1");
+      }
+    } catch (err) {
+      if (!products.some(product => product.id === DISCOVERY_BUNDLE.id)) {
+        products = [DISCOVERY_BUNDLE, ...products];
+      }
+    }
 
     let orders = readStorage(ORDERS_STORAGE_KEY, []);
     let cart = {};
