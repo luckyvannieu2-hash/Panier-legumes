@@ -968,7 +968,13 @@
       const grid = document.getElementById("productsGrid");
       grid.innerHTML = "";
 
-      products.forEach(p => {
+      const featuredOrder = [DISCOVERY_BUNDLE.id, ENDIVES_PRODUCT.id];
+      const byId = new Map(products.map(product => [product.id, product]));
+      const visibleProducts = [
+        ...featuredOrder.map(id => byId.get(id)).filter(Boolean),
+        ...products.filter(product => !featuredOrder.includes(product.id))
+      ];
+      visibleProducts.forEach(p => {
         const qty = cart[p.id] || 0;
         const card = document.createElement("div");
         card.className = `product-card ${!p.available ? "sold-out" : ""}`;
