@@ -181,6 +181,17 @@
     .product-card.sold-out {
       opacity: 0.55;
     }
+    .product-card.potato-card.sold-out {
+      opacity: 1;
+    }
+    .potato-card .product-visual img {
+      object-fit: contain;
+    }
+    @media (max-width: 480px) {
+      .products-grid > .potato-card {
+        grid-column: 1 / -1;
+      }
+    }
 
     .product-visual {
       width: 100%;
@@ -979,7 +990,7 @@
       visibleProducts.forEach(p => {
         const qty = cart[p.id] || 0;
         const card = document.createElement("div");
-        card.className = `product-card ${!p.available ? "sold-out" : ""}`;
+        card.className = `product-card ${!p.available ? "sold-out" : ""}${p.id === 6 || p.id === 7 ? " potato-card" : ""}`;
         const imgSrc = getProductImageSrc(p);
         const fallbackSrc = getFallbackSrc(p.id);
 
@@ -1178,6 +1189,9 @@
             <button class="switch-btn ${o.status === "pending" ? "available" : "unavailable"}" type="button" onclick="toggleOrderStatus(${o.id})">
               ${o.status === "pending" ? "Marquer comme livrée" : "Remettre en préparation"}
             </button>
+            <button class="switch-btn unavailable" type="button" onclick="deleteOrder(${o.id})">
+              Supprimer la commande
+            </button>
           </div>
         `).join("");
       }
@@ -1232,6 +1246,20 @@
       }
     }
 
+    function deleteOrder(orderId) {
+      if (!isAdmin || !orders.some(o => o.id === orderId)) return;
+      if (!confirm("Supprimer définitivement cette commande de cet appareil ?")) return;
+      const remainingOrders = orders.filter(o => o.id !== orderId);
+      try {
+        localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(remainingOrders));
+      } catch (err) {
+        showToast("La suppression n’a pas pu être enregistrée.");
+        return;
+      }
+      orders = remainingOrders;
+      renderAdmin();
+      showToast("Commande supprimée.");
+    }
     function toggleProductStock(prodId) {
       const prod = products.find(p => p.id === prodId);
       if (prod) {
