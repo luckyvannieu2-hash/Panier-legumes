@@ -803,7 +803,7 @@
 
     // --- DONNÉES INITIALES ---
     const DISCOVERY_BUNDLE = { id: 8, name: "Panier découverte", desc: "1 kg d’oignons + 2 têtes d’ail fumé", price: 3.00, unit: "le panier", image: "oignons.jpg", available: true };
-    const ENDIVES_PRODUCT = { id: 9, name: "Endives", desc: "Vendues par lot de 1 kg", price: 3.00, unit: "le kg", image: "", available: true };
+    const ENDIVES_PRODUCT = { id: 9, name: "Endives", desc: "Vendues par lot de 1 kg", price: 3.00, unit: "le kg", image: "", available: false };
     const DEFAULT_PRODUCTS = [
       DISCOVERY_BUNDLE,
       ENDIVES_PRODUCT,
@@ -929,6 +929,23 @@
         localStorage.setItem(MELODY_SIGN_PHOTO_KEY, "1");
       }
     } catch (err) {}
+
+    // Synchroniser les ruptures avec les catalogues déjà enregistrés.
+    const OUT_OF_STOCK_DEC21_KEY = "localshop_stock_endives_noix_20261221_v1";
+    const applyDec21Stock = list => list.map(product =>
+      product.id === 3 || product.id === ENDIVES_PRODUCT.id
+        ? { ...product, available: false }
+        : product
+    );
+    try {
+      if (!localStorage.getItem(OUT_OF_STOCK_DEC21_KEY)) {
+        products = applyDec21Stock(products);
+        writeStorage(PRODUCTS_STORAGE_KEY, products);
+        localStorage.setItem(OUT_OF_STOCK_DEC21_KEY, "1");
+      }
+    } catch (err) {
+      products = applyDec21Stock(products);
+    }
 
     let orders = readStorage(ORDERS_STORAGE_KEY, []);
     let cart = {};
