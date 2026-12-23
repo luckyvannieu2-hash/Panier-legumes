@@ -178,13 +178,6 @@
       border-color: var(--gold);
     }
 
-    .product-card.sold-out {
-      opacity: 0.55;
-    }
-    .product-card.potato-card.sold-out {
-      opacity: 1;
-    }
-
     .product-visual {
       width: 100%;
       aspect-ratio: 4 / 3;
@@ -1048,7 +1041,7 @@
       const visibleProducts = [
         ...featuredOrder.map(id => byId.get(id)).filter(Boolean),
         ...products.filter(product => !featuredOrder.includes(product.id))
-      ];
+      ].sort((a, b) => Number(Boolean(b.available)) - Number(Boolean(a.available)));
       visibleProducts.forEach(p => {
         const qty = cart[p.id] || 0;
         const card = document.createElement("div");
