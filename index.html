@@ -593,6 +593,29 @@
       z-index: 300;
       display: none;
     }
+
+    /* Vitrine du commerce : accueil, offres et avis */
+    .shop-section { margin-bottom: 20px; }
+    .shop-section[hidden] { display: none; }
+    .shop-intro { padding: 14px 16px; background: var(--cream); border: 1.5px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 18px; }
+    .shop-intro h2, .shop-reviews h2 { background: none; border: 0; box-shadow: none; padding: 0; margin-bottom: 6px; border-radius: 0; }
+    .shop-intro p, .shop-reviews p { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+    .shop-intro strong { color: var(--primary-dark); }
+    .offers-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+    .offer-card { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px; background: var(--cream); border: 1.5px solid var(--gold); border-radius: 12px; box-shadow: var(--shadow); }
+    .offer-name { color: var(--primary-dark); font-weight: 700; font-size: .94rem; }
+    .offer-price { margin-top: 3px; color: var(--primary-dark); font-size: 1.15rem; font-weight: 800; }
+    .offer-price small { font-size: .78rem; color: var(--muted); font-weight: 500; }
+    .offer-add { border: 1px solid var(--primary-dark); border-radius: 8px; background: var(--primary); padding: 8px 10px; color: white; font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; min-height: 36px; }
+    .offer-add:focus-visible, .review-link:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .shop-reviews { margin-top: 20px; text-align: center; padding: 18px 14px; background: var(--cream); border: 1.5px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .review-link { display: inline-flex; gap: 6px; align-items: center; background: var(--primary); color: white; margin-top: 12px; padding: 10px 15px; border-radius: 9px; font-size: .9rem; font-weight: 700; text-decoration: none; }
+    @media (max-width: 560px) {
+      .offers-grid { grid-template-columns: 1fr; }
+      .offer-card { flex-direction: row; align-items: center; padding: 10px 12px; }
+      .offer-card > div { min-width: 0; }
+      .offer-add { flex-shrink: 0; }
+    }
   </style>
 </head>
 <body>
@@ -618,8 +641,21 @@
 
   <!-- ================= VUE CLIENT ================= -->
   <main id="clientView" class="container">
-    <h2><span id="titleSproutIcon"></span> Récoltes disponibles</h2>
+    <section class="shop-intro" aria-label="Présentation du commerce">
+      <h2>🧺 Votre primeur à domicile</h2>
+      <p>Bienvenue au <strong>Panier de Douvrin</strong> ! Votre commerce de proximité de fruits et légumes. Commandez en ligne, recevez votre panier gratuitement à Douvrin et réglez en espèces à la livraison.</p>
+    </section>
+    <section class="shop-section" id="offersSection" aria-labelledby="offersTitle" hidden>
+      <h2 id="offersTitle">⭐ Offres du moment</h2>
+      <div id="offersGrid" class="offers-grid"></div>
+    </section>
+    <h2><span id="titleSproutIcon"></span> Nos produits disponibles</h2>
     <div id="productsGrid" class="products-grid"></div>
+    <section class="shop-reviews" aria-labelledby="reviewsTitle">
+      <h2 id="reviewsTitle">💬 Avis clients</h2>
+      <p>Votre avis compte ! Retrouvez Le Panier de Douvrin sur Facebook et partagez votre expérience si vous avez passé commande.</p>
+      <a class="review-link" href="https://www.facebook.com/profile.php?id=61597775039230" target="_blank" rel="noopener noreferrer">Voir notre page Facebook</a>
+    </section>
   </main>
 
   <!-- Barre panier flottante -->
@@ -1056,7 +1092,47 @@
     }
 
     // --- RENDU BOUTIQUE CLIENT ---
+    function renderFeaturedOffers() {
+      const section = document.getElementById("offersSection");
+      const grid = document.getElementById("offersGrid");
+      const offerIds = [7, 5, DISCOVERY_BUNDLE.id];
+      const offers = offerIds.map(id => products.find(p => p.id === id)).filter(p => p && p.available && Number.isFinite(Number(p.price)));
+      section.hidden = offers.length === 0;
+      grid.innerHTML = "";
+      offers.forEach(p => {
+        const card = document.createElement("article");
+        card.className = "offer-card";
+        const details = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "offer-name";
+        title.textContent = p.id === 7 ? "Pommes de terre Melody (5 kg)" : p.name;
+        const price = document.createElement("div");
+        price.className = "offer-price";
+        price.textContent = Number(p.price).toFixed(2).replace(".", ",") + " € ";
+        const unit = document.createElement("small");
+        unit.textContent = " / " + p.unit;
+        price.appendChild(unit);
+        details.appendChild(title);
+        details.appendChild(price);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "offer-add";
+        button.textContent = "Ajouter +";
+        button.setAttribute("aria-label", "Ajouter " + title.textContent + " au panier");
+        button.addEventListener("click", () => {
+          if (products.some(item => item.id === p.id && item.available)) {
+            updateQty(p.id, 1);
+            showToast("Produit ajouté au panier.");
+          }
+        });
+        card.appendChild(details);
+        card.appendChild(button);
+        grid.appendChild(card);
+      });
+    }
+
     function renderProducts() {
+      renderFeaturedOffers();
       const grid = document.getElementById("productsGrid");
       grid.innerHTML = "";
 
